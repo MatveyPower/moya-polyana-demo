@@ -2,6 +2,8 @@ import { test, expect, nav, openAnna, contact } from "./fixture";
 import type { Page } from "@playwright/test";
 async function snapshot(page: Page, name: string) {
   await page.mouse.move(1, 1);
+  // Vuetify removes its click ripple after a timer, even with CSS animations disabled.
+  await expect(page.locator(".v-ripple__container")).toHaveCount(0);
   await page.evaluate(() => document.fonts.ready);
   expect(
     await page.evaluate(
