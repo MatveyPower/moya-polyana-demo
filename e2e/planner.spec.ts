@@ -15,6 +15,8 @@ test("Разговор закрывает задачу и создаёт сле�
   await save(app);
   await expect(app.locator("aside")).toContainText("Личный контакт сегодня");
   await app.reload();
+  await expect(app.locator("aside h2")).toBeVisible();
+  await nav(app, "Задачи");
   await app.getByRole("tab", { name: /Позже/ }).click();
   await app
     .locator(".entry")
@@ -101,6 +103,8 @@ test("Новый партнёр, задача, перенос срока и по
   await form.getByLabel("Срок").fill("2026-12-18");
   await save(app);
   await app.reload();
+  await expect(app.locator("aside h2")).toBeVisible();
+  await nav(app, "Задачи");
   await app.getByRole("tab", { name: /Позже/ }).click();
   const row = app.locator(".row").filter({ hasText: "Тестовый Брокер" });
   await expect(row).toContainText("Обсудить договор");

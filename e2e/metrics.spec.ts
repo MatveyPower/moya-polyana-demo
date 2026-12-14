@@ -44,7 +44,7 @@ test("Фиксация, показ, сделка и отмена пересчи�
   await save(app);
   await expect(rank).toContainText("Золотой");
   await app.reload();
-  await openAnna(app);
+  await expect(app.locator("aside h2")).toHaveText("Анна Белова");
   await expect(app.locator('aside [aria-label="Сделки 1"]')).toBeVisible();
   await expect(app.locator("aside .hints")).toContainText("Созвон");
 });
@@ -88,7 +88,7 @@ test("Старое хранилище сохраняет записи без в�
   await save(app);
   await expect(app.locator("aside .rank")).toContainText("Бронзовый");
   await app.reload();
-  await app.locator(".entry").filter({ hasText: "Прежняя запись" }).click();
+  await expect(app.locator("aside h2")).toHaveText("Прежняя запись");
   await expect(app.locator("aside .rank")).toContainText("Бронзовый");
 });
 test("План не меняет статистику до проведения презентации", async ({ app }) => {
@@ -133,12 +133,9 @@ test("Сброс после результата у нового партнёр�
   await app.getByText("+ Результат").click();
   await expect(form).toContainText("Анна Белова");
 });
-test("Отдельное демо содержит разные профили и не заменяет старую базу", async ({
+test("Демо содержит разные истории и общую базу для всех ссылок", async ({
   app,
 }) => {
-  const before = await app.evaluate(() =>
-    localStorage.getItem("polyana-demo-v1"),
-  );
   await app.goto("/?demo=team");
   await openAnna(app);
   await expect(app.locator("aside .promise")).toHaveCount(3);
@@ -152,10 +149,11 @@ test("Отдельное демо содержит разные профили �
   await app.getByText("+ Результат").click();
   await save(app);
   await app.reload();
-  await expect(app.locator(".row")).toHaveCount(7);
-  expect(
-    await app.evaluate(() => localStorage.getItem("polyana-demo-v1")),
-  ).toEqual(before);
+  await expect(app.locator("aside h2")).toHaveText("Алиса Полева");
+  await app.goto("/");
+  await nav(app, "Партнёры");
+  await app.locator(".entry").filter({ hasText: "Алиса Полева" }).click();
+  await expect(app.locator('aside [aria-label="Фиксации 6"]')).toBeVisible();
 });
 test("Восемь цветов строк сохраняются при выборе для рассылки и в календаре", async ({
   app,

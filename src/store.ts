@@ -3,17 +3,35 @@ import { useLocalStorage, useIntervalFn } from "@vueuse/core";
 import { defineStore } from "pinia";
 import { ref, computed } from "vue";
 import { day, seed, type Task, type Database, type ContactType } from "./data";
-const key =
-  new URLSearchParams(location.search).get("demo") === "team"
-    ? "polyana-team-v1"
-    : "polyana-demo-v1";
+const key = "polyana-demo-v1";
+// The old team link used its own key. Only adopt that data if there is no primary profile.
+function initialData(): Database {
+  try {
+    if (localStorage.getItem(key) === null) {
+      const legacy = localStorage.getItem("polyana-team-v1");
+      if (legacy) {
+        const data = JSON.parse(legacy);
+        if (
+          Array.isArray(data?.people) &&
+          data.people.length &&
+          Array.isArray(data.tasks) &&
+          Array.isArray(data.log)
+        )
+          return data;
+      }
+    }
+  } catch {
+    /* The storage hook reports unavailable persistence. */
+  }
+  return seed();
+}
 export const usePlanner = defineStore("planner", () => {
   const today = ref(day()),
     warn = ref("");
   useIntervalFn(() => {
     today.value = day();
   }, 30000);
-  const db = useLocalStorage<Database>(key, seed(), {
+  const db = useLocalStorage<Database>(key, initialData(), {
     onError() {
       warn.value =
         "Хранилище недоступно. Проверьте сохранение изменений перед выходом.";

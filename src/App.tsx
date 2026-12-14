@@ -1,3 +1,4 @@
+import { useRoutes } from "./routes";
 import { badge, numbers, useMetrics } from "./metrics";
 import { levels } from "./sales";
 import { defineComponent, ref, onUnmounted, computed, watch } from "vue";
@@ -126,6 +127,28 @@ export default defineComponent(() => {
     if (!mobile.value && rows.length && !rows.some((e) => e.p === id.value))
       id.value = rows[0].p;
   });
+  useRoutes(
+    {
+      page,
+      filter,
+      query,
+      staleOnly,
+      id,
+      mobile,
+      level,
+      calendar,
+      offset: report.offset,
+    },
+    (p) => !!store.db.people[p],
+    () => {
+      recipients.value = [];
+      document
+        .querySelectorAll<HTMLDialogElement>("dialog[open]")
+        .forEach((d) => d.close());
+      columns.value?.scrollTo(0, 0);
+      window.scrollTo(0, 0);
+    },
+  );
   function nav(i: number, f = 0) {
     columns.value?.scrollTo(0, 0);
     if (i !== page.value) recipients.value = [];
