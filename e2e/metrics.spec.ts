@@ -1,0 +1,114 @@
+import { test, expect, nav, openAnna, save } from "./fixture";
+test("Восемь уровней, фильтр и подсказки", async ({ app }) => {
+  await nav(app, "Партнёры");
+  const level = app.getByLabel("Уровень партнёра");
+  for (const [name, count] of Object.entries({
+    Золотой: 1,
+    Серебряный: 2,
+    Бронзовый: 1,
+    Платиновый: 1,
+    Новичок: 2,
+    Спящий: 1,
+    Остывший: 1,
+    Свободный: 1,
+  })) {
+    await level.selectOption(name);
+    await expect(app.locator(".row")).toHaveCount(count);
+    await expect(app.locator(".row .rank").first()).toContainText(name);
+  }
+  await level.selectOption("Спящий");
+  await app.locator(".entry").click();
+  await expect(app.locator("aside .rank")).toContainText("был 🥉");
+  await expect(app.locator(".hints")).toContainText("Рассылка");
+});
+test("Фиксация, показ, сделка и отмена пересчитывают показатели", async ({
+  app,
+}) => {
+  await openAnna(app);
+  const form = app.getByRole("dialog"),
+    rank = app.locator("aside .rank");
+  await expect(rank).toContainText("Золотой");
+  await app.getByText("+ Результат").click();
+  await form
+    .getByRole("combobox", { name: "Событие", exact: true })
+    .selectOption("Показ");
+  await form.getByLabel("Итог показа").selectOption("Сделка");
+  await form.getByLabel("Комментарий").fill("Контрольный показ");
+  await save(app);
+  await expect(rank).toContainText("Платиновый");
+  await expect(app.locator('aside [aria-label="Сделки 2"]')).toBeVisible();
+  await expect(app.locator(".hints")).toContainText("Всё в срок");
+  await app.locator("summary").filter({ hasText: "События" }).click();
+  await app.getByText("Контрольный показ").click();
+  await form.getByLabel("Статус события").selectOption("Отменено");
+  await save(app);
+  await expect(rank).toContainText("Золотой");
+  await app.reload();
+  await openAnna(app);
+  await expect(app.locator('aside [aria-label="Сделки 1"]')).toBeVisible();
+  await expect(app.locator("aside .hints")).toContainText("Созвон");
+});
+test("Недельный календарь записывает касание на выбранную дату", async ({
+  app,
+}) => {
+  await nav(app, "Партнёры");
+  await app.getByText("Календарь", { exact: true }).click();
+  await app.getByLabel("Назад на неделю").click();
+  await app.getByRole("button", { name: /Анна Белова 07.12/ }).click();
+  const form = app.getByRole("dialog");
+  await expect(form.getByLabel("Дата контакта")).toHaveValue("2026-12-07");
+  await form.getByLabel("Результат").selectOption("Встреча");
+  await save(app);
+  await expect(
+    app.getByRole("button", { name: /Анна Белова 07.12/ }),
+  ).toContainText("🤝");
+  await app.getByLabel("Вперёд на неделю").click();
+  await expect(app.getByLabel("Вперёд на неделю")).toBeDisabled();
+  await app.getByText("К списку").click();
+  await app.locator(".entry").first().click();
+  await expect(app.locator('aside [aria-label="Встречи 3"]')).toBeVisible();
+  await expect(app.locator("aside .gap")).toContainText("7 дн.");
+});
+test("Старое хранилище сохраняет записи без вымышленных результатов", async ({
+  app,
+}) => {
+  await app.evaluate(() => {
+    const key = "polyana-demo-v1",
+      db = JSON.parse(localStorage.getItem(key)!);
+    delete db.work;
+    db.people.forEach((p: { assigned?: boolean }) => delete p.assigned);
+    db.people[0].name = "Прежняя запись";
+    localStorage.setItem(key, JSON.stringify(db));
+  });
+  await app.reload();
+  await app.locator(".entry").filter({ hasText: "Прежняя запись" }).click();
+  await expect(app.locator("aside .rank")).toContainText("Новичок");
+  await expect(app.locator('aside [aria-label="Сделки 0"]')).toBeVisible();
+  await app.getByText("+ Результат").click();
+  await save(app);
+  await expect(app.locator("aside .rank")).toContainText("Бронзовый");
+  await app.reload();
+  await app.locator(".entry").filter({ hasText: "Прежняя запись" }).click();
+  await expect(app.locator("aside .rank")).toContainText("Бронзовый");
+});
+test("План не меняет статистику до проведения презентации", async ({ app }) => {
+  await openAnna(app);
+  await app.getByText("+ Результат").click();
+  const form = app.getByRole("dialog");
+  await form
+    .getByRole("combobox", { name: "Событие", exact: true })
+    .selectOption("Презентация");
+  await form.getByLabel("Статус события").selectOption("Запланировано");
+  await form.getByLabel("Дата события").fill("2026-12-15");
+  await save(app);
+  await expect(app.locator('aside [aria-label="Презентации 0"]')).toBeVisible();
+  await app.locator("summary").filter({ hasText: "События" }).click();
+  await app.locator(".resultRow").filter({ hasText: "Презентация" }).click();
+  await form.getByLabel("Статус события").selectOption("Проведено");
+  await save(app);
+  await expect(form).toBeVisible();
+  await form.getByLabel("Дата события").fill("2026-12-14");
+  await save(app);
+  await expect(app.locator('aside [aria-label="Презентации 1"]')).toBeVisible();
+  await expect(app.locator('aside [aria-label="Встречи 3"]')).toBeVisible();
+});

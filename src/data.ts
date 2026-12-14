@@ -1,3 +1,4 @@
+import { examples } from "./sales";
 export function day(offset = 0) {
   const d = new Date();
   d.setDate(d.getDate() + offset);
@@ -92,12 +93,14 @@ export function seed() {
     tasks: Task[] = [],
     log: Activity[] = [];
   rows.forEach(([name, agency, title, d, gap, note], id) => {
-    people.push({ id, name, agency });
+    people.push({ id, name, agency, assigned: id !== 8 });
     tasks.push({ id, p: id, title, date: day(d), done: false });
+    if (id === 8) return;
+    if (id === 4) gap = 42;
     log.push(
       {
         p: id,
-        date: day(-1 - (id % 2)),
+        date: day(id === 4 ? -35 : -1 - (id % 2)),
         type: "Рассылка",
         note: "Новости со стройки и новые фото курорта",
       },
@@ -110,12 +113,13 @@ export function seed() {
       },
     );
   });
-  return { people, tasks, log };
+  return { people, tasks, log, work: examples(day) };
 }
 export interface Partner {
   id: number;
   name: string;
   agency: string;
+  assigned?: boolean;
 }
 export interface Task {
   id: number;
@@ -129,13 +133,14 @@ export const contactTypes = [
   "Переписка",
   "Встреча",
   "Нет ответа",
+  "Рассылка",
 ] as const;
 export type ContactType = (typeof contactTypes)[number];
 export interface Activity {
   p: number;
   date: string;
   note: string;
-  type: ContactType | "Рассылка" | "Задача выполнена";
+  type: ContactType | "Задача выполнена";
   task?: number;
 }
 export type Database = ReturnType<typeof seed>;

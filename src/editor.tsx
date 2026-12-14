@@ -25,15 +25,23 @@ export function useEditor(
       name: "",
       agency: "",
       note: "",
+      assigned: true,
+      occurred: store.today,
       ids: [] as number[],
       type: "Созвон" as ContactType,
       done: null as number | null,
     };
   }
   const form = ref(draft(0));
-  async function open(m: Mode, p: number, task?: Task, ids: number[] = []) {
+  async function open(
+    m: Mode,
+    p: number,
+    task?: Task,
+    ids: number[] = [],
+    occurred = store.today,
+  ) {
     mode.value = m;
-    form.value = { ...draft(p, task), ids: [...ids] };
+    form.value = { ...draft(p, task), occurred, ids: [...ids] };
     await nextTick();
     dialog.value?.showModal();
   }
@@ -46,12 +54,14 @@ export function useEditor(
       store.reset();
       message = "Демо восстановлено";
     }
-    if (m === "Новый партнёр") a.p = store.addPartner(a.name, a.agency);
+    if (m === "Новый партнёр")
+      a.p = store.addPartner(a.name, a.agency, a.assigned);
     if (m === "Рассылка") {
       store.record(a.ids, "Рассылка", a.note);
       message = "Демо · записей в журнале — " + a.ids.length;
     }
-    if (m === "Записать контакт") store.record([a.p], a.type, a.note, a.done);
+    if (m === "Записать контакт")
+      store.record([a.p], a.type, a.note, a.done, a.occurred);
     if (a.title.trim()) store.saveTask(a.p, a.title, a.date, a.task);
     dialog.value?.close();
     saved(message, a.p, m);
@@ -99,6 +109,10 @@ export function useEditor(
                   maxlength={70}
                   placeholder="Частный брокер"
                 />
+              </label>
+              <label class="assign">
+                <input type="checkbox" v-model={a.assigned} />
+                Закрепить за собой
               </label>
             </>
           ) : m === "Рассылка" ? (
@@ -152,6 +166,15 @@ export function useEditor(
                         <option key={t}>{t}</option>
                       ))}
                     </select>
+                  </label>
+                  <label>
+                    Дата контакта
+                    <input
+                      type="date"
+                      required
+                      max={store.today}
+                      v-model={a.occurred}
+                    />
                   </label>
                   <label>
                     Заметка

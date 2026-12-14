@@ -1,3 +1,4 @@
+import { workspace, stats } from "./sales";
 import { useLocalStorage, useIntervalFn } from "@vueuse/core";
 import { defineStore } from "pinia";
 import { ref, computed } from "vue";
@@ -15,6 +16,16 @@ export const usePlanner = defineStore("planner", () => {
         "Хранилище недоступно. Проверьте сохранение изменений перед выходом.";
     },
   });
+  // Legacy v1 profiles keep their original history without invented sales.
+  if (!db.value.work) {
+    db.value.work = workspace();
+    for (const person of db.value.people) person.assigned ??= true;
+  }
+  const metrics = computed(() =>
+    db.value.people.map((person) =>
+      stats(person, db.value.log, db.value.work.sales, today.value),
+    ),
+  );
   const history = computed(() =>
     [...db.value.log].sort((a, b) => b.date.localeCompare(a.date)),
   );
@@ -26,6 +37,8 @@ export const usePlanner = defineStore("planner", () => {
         ["Созвон", "Встреча", "Переписка"].includes(e.type)
       )
         dates.set(e.p, e.date);
+    for (const [p, s] of metrics.value.entries())
+      if (s.meet > (dates.get(p) || "")) dates.set(p, s.meet);
     return dates;
   });
   function daysSince(p: number) {
@@ -55,10 +68,11 @@ export const usePlanner = defineStore("planner", () => {
       });
     else db.value.log = db.value.log.filter((e) => e.task !== t.id);
   }
-  function addPartner(name: string, agency: string) {
+  function addPartner(name: string, agency: string, assigned = true) {
     const id = db.value.people.length;
     db.value.people.push({
       id,
+      assigned,
       name: name.trim(),
       agency: agency.trim() || "Частный брокер",
     });
@@ -66,12 +80,13 @@ export const usePlanner = defineStore("planner", () => {
   }
   function record(
     ids: number[],
-    type: ContactType | "Рассылка",
+    type: ContactType,
     note: string,
     done: number | null = null,
+    date = today.value,
   ) {
     for (const p of ids)
-      db.value.log.unshift({ p, date: today.value, type, note: note.trim() });
+      db.value.log.unshift({ p, date, type, note: note.trim() });
     const task = db.value.tasks.find(
       (t) => t.id === done && !t.done && ids.includes(t.p),
     );
@@ -88,6 +103,7 @@ export const usePlanner = defineStore("planner", () => {
   }
   return {
     today,
+    metrics,
     db,
     warn,
     history,

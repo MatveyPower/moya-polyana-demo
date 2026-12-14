@@ -814,7 +814,8 @@ dialog::backdrop {
   }
 }
 
-form select {
+form select,
+.modeLine select {
   appearance: none;
   padding-right: 36px;
   background: white
@@ -822,8 +823,212 @@ form select {
     right 12px center / 16px no-repeat;
 }
 @media (forced-colors: active) {
-  form select {
+  form select,
+  .modeLine select {
     appearance: auto;
     background-image: none;
   }
+}
+.rank {
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  border-radius: 5px;
+  padding: 3px 7px;
+  gap: 4px;
+  white-space: nowrap;
+  color: #172e20;
+}
+.profile .rank {
+  margin: 5px 0 2px;
+}
+.partnerLine {
+  flex: 1;
+  min-width: 0;
+}
+.partnerLine .muted {
+  margin: 2px 0 8px;
+  font-size: 13px;
+}
+.partnerLine .between {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px 4px;
+  margin: 12px 0 20px;
+  font-variant-numeric: tabular-nums;
+}
+.numbers strong {
+  font-size: 15px;
+  font-weight: 500;
+}
+.numbers small {
+  display: block;
+  font-size: 12px;
+}
+.numbers.compact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+}
+.numbers.compact strong {
+  font-size: 13px;
+  white-space: nowrap;
+}
+.modeLine,
+.assign {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.modeLine {
+  justify-content: space-between;
+  margin-top: 16px;
+}
+.modeLine select {
+  width: auto;
+  padding: 8px 36px 8px 8px;
+  font-size: 14px;
+}
+.modeLine button,
+.addResult,
+.calendar button {
+  color: var(--accent);
+  font-weight: 500;
+  font-size: 14px;
+}
+.modeLine button {
+  padding: 9px 0;
+}
+.report .between {
+  margin-top: 22px;
+}
+.report h4 {
+  margin: 0;
+}
+.addResult {
+  min-height: 36px;
+}
+.hints {
+  padding: 12px 14px;
+  background: #f0f6ec;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+.report details {
+  font-size: 14px;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+  line-height: 1.45;
+}
+.report summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.report p {
+  margin: 8px 0;
+}
+.resultRow {
+  font-size: 14px;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 0;
+}
+.resultRow small {
+  display: block;
+}
+.calendar .between button {
+  height: 42px;
+  padding: 0 6px;
+}
+.calendar .between button:disabled {
+  opacity: 0.35;
+}
+.calendar p {
+  margin: 8px 0 14px;
+  font-size: 13px;
+}
+.week {
+  display: grid;
+  grid-template-columns: minmax(124px, 1.8fr) repeat(7, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  text-align: center;
+  align-items: stretch;
+  font-size: 13px;
+}
+.week > * {
+  padding: 7px 2px;
+}
+.week > b {
+  text-align: left;
+  align-self: center;
+}
+.week button {
+  justify-content: center;
+  min-height: 48px;
+  display: block;
+  text-align: center;
+  overflow-wrap: anywhere;
+  border-left: 1px solid var(--line);
+  font-size: 16px;
+}
+.week .touched {
+  background: #eaf3e7;
+}
+.week button:hover {
+  background: #d9ead2;
+}
+.week .calName {
+  text-align: left;
+  border: none;
+  font-size: 14px;
+}
+.calName .rank {
+  display: table;
+  margin-top: 4px;
+  font-size: 12px;
+}
+@media (max-width: 1020px) and (min-width: 801px), (max-width: 560px) {
+  .week {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .week > b {
+    display: none;
+  }
+  .week .calName {
+    grid-column: 1/-1;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .week button {
+    min-height: 40px;
+  }
+  .numbers.compact {
+    gap: 3px 8px;
+  }
+  .partnerLine .muted {
+    font-size: 12px;
+  }
+  .pick {
+    width: 34px;
+  }
+}
+
+.calendar p + .week {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #f2f7ef;
+}
+.modeLine {
+  flex-wrap: wrap;
 }

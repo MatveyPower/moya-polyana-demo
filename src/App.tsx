@@ -1,3 +1,5 @@
+import { badge, numbers, useMetrics } from "./metrics";
+import { levels } from "./sales";
 import { defineComponent, ref, onUnmounted, computed, watch } from "vue";
 import {
   CalendarDays,
@@ -65,6 +67,9 @@ export default defineComponent(() => {
     mobile = ref(false),
     toast = ref("");
 
+  const report = useMetrics(),
+    level = ref(""),
+    calendar = ref(false);
   const recipients = ref<number[]>([]);
   let timeout: number;
   onUnmounted(() => {
@@ -94,7 +99,10 @@ export default defineComponent(() => {
         ? store.db.people
             .map((a) => ({ p: a.id }))
             .filter(
-              (a) => matches(a.p) && (!staleOnly.value || store.stale(a.p)),
+              (a) =>
+                matches(a.p) &&
+                (!level.value || store.metrics[a.p].level === level.value) &&
+                (!staleOnly.value || store.stale(a.p)),
             )
         : store.history.filter((e) => matches(e.p)),
   );
@@ -126,6 +134,9 @@ export default defineComponent(() => {
     mobile.value = false;
     query.value = "";
     staleOnly.value = false;
+    level.value = "";
+    calendar.value = false;
+    report.offset.value = 0;
     id.value = entries.value[0]?.p ?? 0;
   }
   function select(p: number) {
@@ -213,7 +224,6 @@ export default defineComponent(() => {
             class={["entry", { task: !!task }]}
             onClick={() => select(p.id)}
           >
-            {page.value === 1 && <span class="partnerAvatar">{avatar(p)}</span>}
             {Icon && <Icon />}
             {task ? (
               <>
@@ -229,13 +239,24 @@ export default defineComponent(() => {
                 </div>
                 <small class="elapsed">{elapsed(p.id)}</small>
               </>
+            ) : !event ? (
+              <div class="partnerLine">
+                <div class="between">
+                  <b>{p.name}</b>
+                  {badge(store.metrics[p.id])}
+                </div>
+                <div class="muted">
+                  {p.agency} · {gap(e.p)}
+                </div>
+                {numbers(store.metrics[p.id], true)}
+              </div>
             ) : (
               <>
                 <div class="grow">
-                  <b>{event ? p.name + " · " + event.type : p.name}</b>
-                  <div class="muted">{event ? event.note : p.agency}</div>
+                  <b>{p.name + " · " + event.type}</b>
+                  <div class="muted">{event.note}</div>
                 </div>
-                <small>{event ? date(event.date) : gap(e.p)}</small>
+                <small>{date(event.date)}</small>
               </>
             )}
             <ChevronRight />
@@ -258,6 +279,7 @@ export default defineComponent(() => {
           {avatar(p)}
           <div>
             <h2>{p.name}</h2>
+            {badge(store.metrics[p.id])}
             <div class="muted">{p.agency}</div>
           </div>
         </div>
@@ -301,6 +323,7 @@ export default defineComponent(() => {
             <Pencil />
           </button>
         ))}
+        {report.card(p.id)}
         <h4>История контактов</h4>
         {!history.length && <div class="muted">Контактов пока нет</div>}
         {history.map((e, i) => {
@@ -428,23 +451,47 @@ export default defineComponent(() => {
               />
             )}
             {page.value === 1 && (
-              <div class="partnerTools">
-                <label class="stale">
-                  <input type="checkbox" v-model={staleOnly.value} />
-                  Без личного контакта от 14 дней ·{" "}
-                  {store.db.people.filter((p) => store.stale(p.id)).length}
-                </label>
-                <button
-                  class="visibleToggle"
-                  disabled={!visibleIds.value.length}
-                  onClick={toggleVisible}
-                >
-                  {allVisible.value
-                    ? "Снять с показанных"
-                    : "Выбрать показанных"}{" "}
-                  · {visibleIds.value.length}
-                </button>
-              </div>
+              <>
+                <div class="modeLine">
+                  <select aria-label="Уровень партнёра" v-model={level.value}>
+                    <option value="">Все уровни</option>
+                    {Object.entries(levels).map(([label, [mark]]) => (
+                      <option key={label} value={label}>
+                        {mark} {label}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    aria-pressed={calendar.value}
+                    onClick={() => {
+                      calendar.value = !calendar.value;
+                      recipients.value = [];
+                    }}
+                  >
+                    <CalendarDays />
+                    {calendar.value ? "К списку" : "Календарь"}
+                  </button>
+                </div>
+                <div class="partnerTools">
+                  <label class="stale">
+                    <input type="checkbox" v-model={staleOnly.value} />
+                    Без личного контакта от 14 дней ·{" "}
+                    {store.db.people.filter((p) => store.stale(p.id)).length}
+                  </label>
+                  {!calendar.value && (
+                    <button
+                      class="visibleToggle"
+                      disabled={!visibleIds.value.length}
+                      onClick={toggleVisible}
+                    >
+                      {allVisible.value
+                        ? "Снять с показанных"
+                        : "Выбрать показанных"}{" "}
+                      · {visibleIds.value.length}
+                    </button>
+                  )}
+                </div>
+              </>
             )}
             {!entries.value.length && (
               <div class="empty">
@@ -455,7 +502,11 @@ export default defineComponent(() => {
                     : "Здесь пока нет задач"}
               </div>
             )}
-            {entries.value.map(row)}
+            {page.value === 1 && calendar.value
+              ? report.calendar(visibleIds.value, select, (p, d) =>
+                  editor.open("Записать контакт", p, undefined, [], d),
+                )
+              : entries.value.map(row)}
             {page.value === 1 && recipients.value.length > 0 && (
               <div class="bulk">
                 <button
@@ -491,6 +542,7 @@ export default defineComponent(() => {
         </div>
       </main>
       {editor.renderEditor()}
+      {report.renderDialog()}
       {toast.value && (
         <div class="toast" role="status">
           {toast.value}

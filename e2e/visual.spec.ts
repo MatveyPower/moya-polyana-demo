@@ -42,3 +42,16 @@ test("Журнал", async ({ app }) => {
   await nav(app, "Журнал");
   await snapshot(app, "history");
 });
+test("Календарь партнёров", async ({ app }) => {
+  await nav(app, "Партнёры");
+  await app.getByText("Календарь", { exact: true }).click();
+  await snapshot(app, "calendar");
+});
+test("Результат показа", async ({ app }) => {
+  await openAnna(app);
+  await app.getByText("+ Результат").click();
+  await app
+    .getByRole("combobox", { name: "Событие", exact: true })
+    .selectOption("Показ");
+  await snapshot(app, "result");
+});
