@@ -1,6 +1,17 @@
 import { createPinia } from "pinia";
 import { createApp } from "vue";
+import { createVuetify } from "vuetify";
+import { ru } from "vuetify/locale";
+import "vuetify/styles";
+import "@fontsource-variable/roboto";
 import App from "./App";
-import "@fontsource-variable/manrope";
 import "./style.css";
-createApp(App).use(createPinia()).mount("#app");
+const ui = createVuetify({
+  locale: { locale: "ru", messages: { ru } },
+  theme: { themes: { light: { colors: { primary: "#185abc" } } } },
+  defaults: {
+    VBtn: { variant: "text", elevation: 0 },
+    VTextField: { variant: "outlined", density: "compact", hideDetails: true },
+  },
+});
+createApp(App).use(createPinia()).use(ui).mount("#app");

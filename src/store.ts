@@ -1,34 +1,20 @@
+import { useLocalStorage, useIntervalFn } from "@vueuse/core";
 import { defineStore } from "pinia";
-import { ref, computed, watch } from "vue";
+import { ref, computed } from "vue";
 import { day, seed, type Task, type Database, type ContactType } from "./data";
 const key = "polyana-demo-v1";
-function load(): Database {
-  const raw = localStorage.getItem(key);
-  return raw ? JSON.parse(raw) : seed();
-}
 export const usePlanner = defineStore("planner", () => {
   const today = ref(day()),
-    warn = ref(""),
-    db = ref(seed());
-  try {
-    db.value = load();
-  } catch {
-    warn.value =
-      "Не удалось прочитать данные. Изменения действуют только до перезагрузки.";
-  }
-  if (!warn.value)
-    watch(
-      db,
-      (value) => {
-        try {
-          localStorage.setItem(key, JSON.stringify(value));
-          warn.value = "";
-        } catch {
-          warn.value = "Не удалось сохранить изменения в браузере.";
-        }
-      },
-      { deep: true, immediate: true },
-    );
+    warn = ref("");
+  useIntervalFn(() => {
+    today.value = day();
+  }, 30000);
+  const db = useLocalStorage<Database>(key, seed(), {
+    onError() {
+      warn.value =
+        "Хранилище недоступно. Проверьте сохранение изменений перед выходом.";
+    },
+  });
   const history = computed(() =>
     [...db.value.log].sort((a, b) => b.date.localeCompare(a.date)),
   );

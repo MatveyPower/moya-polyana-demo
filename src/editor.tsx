@@ -1,3 +1,4 @@
+import { Button as VBtn } from "./Button";
 import { ref, nextTick } from "vue";
 import { X } from "lucide-vue-next";
 import { contactTypes, type ContactType, type Task } from "./data";
@@ -111,7 +112,7 @@ export function useEditor(
                 Что отправили
                 <input
                   v-model={a.note}
-                  placeholder="Например, макеты для сторис"
+                  placeholder="Макеты для сторис"
                   required
                   pattern={pattern}
                   maxlength={180}
@@ -144,7 +145,7 @@ export function useEditor(
                 >
                   {people.map((p) => (
                     <option key={p.id} value={p.id}>
-                      {p.name} · {p.agency}
+                      {p.name}
                     </option>
                   ))}
                 </select>
@@ -188,7 +189,7 @@ export function useEditor(
                   v-model={a.title}
                   required={!contact}
                   pattern={pattern}
-                  placeholder="Например, отправить презентацию"
+                  placeholder="Отправить макеты"
                   maxlength={140}
                 />
               </label>
@@ -200,7 +201,10 @@ export function useEditor(
               )}
             </>
           )}
-          <button
+          <VBtn
+            type="submit"
+            variant="flat"
+            color="primary"
             class="primary"
             disabled={m === "Отметить рассылку" && !a.ids.length}
           >
@@ -209,7 +213,7 @@ export function useEditor(
               : m === "Сбросить демо"
                 ? "Сбросить"
                 : "Сохранить"}
-          </button>
+          </VBtn>
         </form>
       </dialog>
     );
