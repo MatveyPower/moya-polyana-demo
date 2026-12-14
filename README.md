@@ -13,7 +13,7 @@
 
 ## Разработка
 
-Vue 3, Vite, Manrope, Lucide. Node.js 22.12+.
+Vue 3, TSX, TypeScript (strict), Pinia, Vite, Manrope, Lucide. Node.js 22.12+.
 
 ```sh
 npm ci

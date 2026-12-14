@@ -614,3 +614,10 @@ input[type="checkbox"] {
   font-size: 14px;
   cursor: pointer;
 }
+@media (max-width: 360px) {
+  .heading button {
+    font-size: 12px;
+    padding: 0 6px;
+    gap: 4px;
+  }
+}

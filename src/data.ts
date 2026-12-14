@@ -6,7 +6,7 @@ export function day(offset = 0) {
     .slice(0, 10);
 }
 export function seed() {
-  const rows = [
+  const rows: [string, string, string, number, number, string][] = [
     [
       "Анна Белова",
       "Северный берег",
@@ -88,9 +88,9 @@ export function seed() {
       "Готов обсудить сотрудничество.",
     ],
   ];
-  const people = [],
-    tasks = [],
-    log = [];
+  const people: Partner[] = [],
+    tasks: Task[] = [],
+    log: Activity[] = [];
   rows.forEach(([name, agency, title, d, gap, note], id) => {
     people.push({ id, name, agency });
     tasks.push({ id, p: id, title, date: day(d), done: false });
@@ -112,3 +112,30 @@ export function seed() {
   });
   return { people, tasks, log };
 }
+export interface Partner {
+  id: number;
+  name: string;
+  agency: string;
+}
+export interface Task {
+  id: number;
+  p: number;
+  title: string;
+  date: string;
+  done: boolean;
+}
+export const contactTypes = [
+  "Созвон",
+  "Переписка",
+  "Встреча",
+  "Нет ответа",
+] as const;
+export type ContactType = (typeof contactTypes)[number];
+export interface Activity {
+  p: number;
+  date: string;
+  note: string;
+  type: ContactType | "Рассылка" | "Задача выполнена";
+  task?: number;
+}
+export type Database = ReturnType<typeof seed>;
