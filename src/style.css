@@ -690,3 +690,128 @@ dialog::backdrop {
     padding: 10px 8px;
   }
 }
+.partnerTools,
+.bulk,
+.pick,
+.clearPick {
+  display: flex;
+  align-items: center;
+}
+.partnerTools {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 10px 0;
+  gap: 4px 12px;
+}
+.partnerTools .stale {
+  margin: 0;
+  min-height: 36px;
+}
+.visibleToggle {
+  font-weight: 500;
+  color: var(--accent);
+  font-size: 14px;
+  min-height: 36px;
+}
+.visibleToggle:disabled {
+  color: var(--dim);
+  cursor: default;
+}
+.pick,
+.clearPick {
+  justify-content: center;
+  width: 44px;
+  cursor: pointer;
+}
+.pick {
+  align-self: stretch;
+}
+.pick input {
+  width: 19px;
+  height: 19px;
+  cursor: pointer;
+}
+.pick + .entry {
+  padding-left: 0;
+}
+.picked,
+.picked:hover {
+  background: #d9ead2;
+}
+.bulk {
+  position: sticky;
+  bottom: 16px;
+  margin: 12px auto;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 6px 5px 2px;
+  background: white;
+  border-radius: 28px;
+  box-shadow: 0 2px 12px #163e2033;
+  z-index: 3;
+}
+.clearPick {
+  height: 40px;
+  color: var(--accent);
+}
+#app .bulk .v-btn {
+  height: 42px;
+}
+.recipients > div {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 800px) {
+  .heading .actions {
+    width: auto;
+  }
+  .heading {
+    align-items: center;
+    gap: 6px;
+  }
+  .heading .date {
+    font-size: 12px;
+  }
+  .partnerAvatar {
+    display: none;
+  }
+  .partnerTools .stale {
+    font-size: 13px;
+  }
+  .columns {
+    scroll-padding-bottom: 85px;
+  }
+  .bulk {
+    bottom: 8px;
+  }
+}
+@media (max-width: 360px) {
+  #app .bulk .v-btn {
+    font-size: 13px;
+    padding: 0 9px;
+  }
+}
+@media (max-width: 800px) {
+  .columns:has(.bulk) {
+    margin-bottom: 68px;
+  }
+  .mobile .columns:has(.bulk) {
+    margin-bottom: 0;
+  }
+  .bulk {
+    position: fixed;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    max-width: calc(100vw - 12px);
+    white-space: nowrap;
+  }
+  .bulk .clearPick {
+    flex: none;
+  }
+  .pick + .entry > small {
+    font-size: 12px;
+  }
+}

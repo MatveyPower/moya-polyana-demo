@@ -36,13 +36,25 @@ test("Разговор закрывает задачу и создаёт сле�
 test("Рассылка учитывается только у выбранных и не меняет дату разговора", async ({
   app,
 }) => {
-  await app.getByRole("button", { name: "Отметить рассылку" }).click();
+  const action = app.getByRole("button", { name: /Разослать выбранным/ });
+  await expect(app.getByText("Отметить рассылку")).toHaveCount(0);
+  await nav(app, "Партнёры");
+  await expect(action).toHaveCount(0);
+  await app.getByLabel("Выбрать Анна Белова").check();
+  await expect(action).toContainText("· 1");
+  await app.locator(".search input").fill("Ветров");
+  await app.getByLabel("Выбрать Олег Ветров").check();
+  await expect(action).toContainText("· 2");
+  await action.click();
   const form = app.getByRole("dialog");
-  await form.getByLabel("Что отправили").fill("Прайс декабря");
-  await expect(form.locator("button[type=submit]")).toBeDisabled();
-  await form.getByRole("checkbox", { name: /Анна Белова/ }).check();
-  await form.getByRole("checkbox", { name: /Олег Ветров/ }).check();
-  await form.getByRole("button", { name: "Отметить · 2" }).click();
+  await expect(form.locator(".recipients>div")).toHaveCount(2);
+  await expect(form).toContainText("Сообщения не отправятся");
+  await app.keyboard.press("Escape");
+  await expect(action).toContainText("· 2");
+  await action.click();
+  await form.getByLabel("Тема рассылки").fill("Прайс декабря");
+  await form.getByRole("button", { name: "Записать в журнал · 2" }).click();
+  await expect(action).toHaveCount(0);
   await app.reload();
   await nav(app, "Журнал");
   const rows = app.locator(".entry").filter({ hasText: "Прайс декабря" });
@@ -100,4 +112,29 @@ test("Новый партнёр, задача, перенос срока и по
   await nav(app, "Партнёры");
   await expect(app.locator(".row")).toHaveCount(10);
   await expect(app.locator("section")).not.toContainText("Тестовый Брокер");
+});
+
+test("Выбор по фильтру сохраняет скрытых, отмена не пишет в журнал", async ({
+  app,
+}) => {
+  await nav(app, "Партнёры");
+  const action = app.getByRole("button", { name: /Разослать выбранным/ });
+  await app.getByLabel("Выбрать Олег Ветров").check();
+  await app.locator(".stale input").check();
+  await app.getByRole("button", { name: "Выбрать показанных · 3" }).click();
+  await expect(action).toContainText("· 4");
+  await app.getByRole("button", { name: "Снять с показанных · 3" }).click();
+  await expect(action).toContainText("· 1");
+  await app.getByRole("button", { name: "Снять весь выбор" }).click();
+  await expect(action).toHaveCount(0);
+  await app.locator(".stale input").uncheck();
+  await app.getByRole("button", { name: "Выбрать показанных · 10" }).click();
+  await expect(action).toContainText("· 10");
+  await action.click();
+  await app.getByLabel("Тема рассылки").fill("Не сохранять");
+  await app.keyboard.press("Escape");
+  await nav(app, "Журнал");
+  await expect(app.locator("section")).not.toContainText("Не сохранять");
+  await nav(app, "Партнёры");
+  await expect(action).toHaveCount(0);
 });

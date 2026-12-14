@@ -5,6 +5,7 @@ import {
   History,
   Plus,
   Send,
+  X,
   Phone,
   MessageCircle,
   Handshake,
@@ -64,6 +65,7 @@ export default defineComponent(() => {
     mobile = ref(false),
     toast = ref("");
 
+  const recipients = ref<number[]>([]);
   let timeout: number;
   onUnmounted(() => {
     clearTimeout(timeout);
@@ -96,12 +98,29 @@ export default defineComponent(() => {
             )
         : store.history.filter((e) => matches(e.p)),
   );
+  const visibleIds = computed(() =>
+    page.value === 1 ? entries.value.map((e) => e.p) : [],
+  );
+  const allVisible = computed(
+    () =>
+      visibleIds.value.length > 0 &&
+      visibleIds.value.every((p) => recipients.value.includes(p)),
+  );
+  function toggleVisible() {
+    const ids = new Set(recipients.value);
+    const remove = allVisible.value;
+    for (const p of visibleIds.value)
+      if (remove) ids.delete(p);
+      else ids.add(p);
+    recipients.value = [...ids];
+  }
   watch(entries, (rows) => {
     if (!mobile.value && rows.length && !rows.some((e) => e.p === id.value))
       id.value = rows[0].p;
   });
   function nav(i: number, f = 0) {
     columns.value?.scrollTo(0, 0);
+    if (i !== page.value) recipients.value = [];
     page.value = i;
     filter.value = f;
     mobile.value = false;
@@ -116,6 +135,7 @@ export default defineComponent(() => {
     window.scrollTo(0, 0);
   }
   const editor = useEditor((msg, p, m) => {
+    if (m === "Рассылка") recipients.value = [];
     if (m === "Сбросить демо") nav(0);
     else if (m === "Новый партнёр") {
       nav(1);
@@ -147,7 +167,7 @@ export default defineComponent(() => {
     const overdue = overdueCount.value;
     const heading = task && !filter.value && (i === 0 || i === overdue);
     return (
-      <div key={page.value + "-" + i}>
+      <div key={page.value + "-" + (page.value === 1 ? p.id : i)}>
         {heading && (
           <h3 class={{ late }}>
             <span>
@@ -158,7 +178,25 @@ export default defineComponent(() => {
             <span>Личный контакт</span>
           </h3>
         )}
-        <div class={["row", { selected: e.p === id.value }]}>
+        <div
+          class={[
+            "row",
+            {
+              selected: page.value !== 1 && e.p === id.value,
+              picked: page.value === 1 && recipients.value.includes(p.id),
+            },
+          ]}
+        >
+          {page.value === 1 && (
+            <label class="pick">
+              <input
+                type="checkbox"
+                aria-label={"Выбрать " + p.name}
+                value={p.id}
+                v-model={recipients.value}
+              />
+            </label>
+          )}
           {task && (
             <button
               class="check"
@@ -175,7 +213,7 @@ export default defineComponent(() => {
             class={["entry", { task: !!task }]}
             onClick={() => select(p.id)}
           >
-            {page.value === 1 && avatar(p)}
+            {page.value === 1 && <span class="partnerAvatar">{avatar(p)}</span>}
             {Icon && <Icon />}
             {task ? (
               <>
@@ -349,14 +387,6 @@ export default defineComponent(() => {
               </div>
               <div class="actions">
                 <VBtn
-                  class="outline"
-                  color="primary"
-                  onClick={() => open("Отметить рассылку")}
-                >
-                  <Send />
-                  Отметить рассылку
-                </VBtn>
-                <VBtn
                   class="primary"
                   color="primary"
                   variant="flat"
@@ -398,11 +428,23 @@ export default defineComponent(() => {
               />
             )}
             {page.value === 1 && (
-              <label class="stale">
-                <input type="checkbox" v-model={staleOnly.value} />
-                Без личного контакта от 14 дней ·{" "}
-                {store.db.people.filter((p) => store.stale(p.id)).length}
-              </label>
+              <div class="partnerTools">
+                <label class="stale">
+                  <input type="checkbox" v-model={staleOnly.value} />
+                  Без личного контакта от 14 дней ·{" "}
+                  {store.db.people.filter((p) => store.stale(p.id)).length}
+                </label>
+                <button
+                  class="visibleToggle"
+                  disabled={!visibleIds.value.length}
+                  onClick={toggleVisible}
+                >
+                  {allVisible.value
+                    ? "Снять с показанных"
+                    : "Выбрать показанных"}{" "}
+                  · {visibleIds.value.length}
+                </button>
+              </div>
             )}
             {!entries.value.length && (
               <div class="empty">
@@ -414,6 +456,35 @@ export default defineComponent(() => {
               </div>
             )}
             {entries.value.map(row)}
+            {page.value === 1 && recipients.value.length > 0 && (
+              <div class="bulk">
+                <button
+                  class="clearPick"
+                  aria-label="Снять весь выбор"
+                  title="Снять весь выбор"
+                  onClick={() => (recipients.value = [])}
+                >
+                  <X />
+                </button>
+                <VBtn
+                  color="primary"
+                  variant="flat"
+                  onClick={() =>
+                    editor.open(
+                      "Рассылка",
+                      id.value,
+                      undefined,
+                      recipients.value,
+                    )
+                  }
+                >
+                  <Send />
+                  <span aria-live="polite">
+                    Разослать выбранным · {recipients.value.length}
+                  </span>
+                </VBtn>
+              </div>
+            )}
             <footer>Демо · Данные хранятся только в этом браузере</footer>
           </section>
           {profile()}

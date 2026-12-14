@@ -8,7 +8,7 @@ type Mode =
   | "Изменить задачу"
   | "Новый партнёр"
   | "Записать контакт"
-  | "Отметить рассылку"
+  | "Рассылка"
   | "Сбросить демо";
 export function useEditor(
   saved: (message: string, p: number, mode: Mode) => void,
@@ -31,9 +31,9 @@ export function useEditor(
     };
   }
   const form = ref(draft(0));
-  async function open(m: Mode, p: number, task?: Task) {
+  async function open(m: Mode, p: number, task?: Task, ids: number[] = []) {
     mode.value = m;
-    form.value = draft(p, task);
+    form.value = { ...draft(p, task), ids: [...ids] };
     await nextTick();
     dialog.value?.showModal();
   }
@@ -47,9 +47,9 @@ export function useEditor(
       message = "Демо восстановлено";
     }
     if (m === "Новый партнёр") a.p = store.addPartner(a.name, a.agency);
-    if (m === "Отметить рассылку") {
+    if (m === "Рассылка") {
       store.record(a.ids, "Рассылка", a.note);
-      message = "Отмечено получателей — " + a.ids.length;
+      message = "Демо · записей в журнале — " + a.ids.length;
     }
     if (m === "Записать контакт") store.record([a.p], a.type, a.note, a.done);
     if (a.title.trim()) store.saveTask(a.p, a.title, a.date, a.task);
@@ -60,7 +60,6 @@ export function useEditor(
     const a = form.value,
       m = mode.value,
       people = store.db.people,
-      all = a.ids.length === people.length,
       contact = m === "Записать контакт",
       pending = store.pending(a.p);
     const pattern = ".*\\S.*";
@@ -102,14 +101,14 @@ export function useEditor(
                 />
               </label>
             </>
-          ) : m === "Отметить рассылку" ? (
+          ) : m === "Рассылка" ? (
             <>
               <p>
-                Отметьте тех, кому уже отправили материалы. Приложение само
-                ничего не отправляет.
+                Это демо. В журнале появится запись для каждого выбранного
+                партнёра. Сообщения не отправятся.
               </p>
               <label>
-                Что отправили
+                Тема рассылки
                 <input
                   v-model={a.note}
                   placeholder="Макеты для сторис"
@@ -118,20 +117,14 @@ export function useEditor(
                   maxlength={180}
                 />
               </label>
-              <button
-                type="button"
-                class="link"
-                onClick={() => (a.ids = all ? [] : people.map((p) => p.id))}
-              >
-                {all ? "Снять выбор" : "Выбрать всех"}
-              </button>
               <div class="recipients">
-                {people.map((p) => (
-                  <label key={p.id}>
-                    <input type="checkbox" v-model={a.ids} value={p.id} />
-                    {p.name} · {p.agency}
-                  </label>
-                ))}
+                {people
+                  .filter((p) => a.ids.includes(p.id))
+                  .map((p) => (
+                    <div key={p.id}>
+                      {p.name} · {p.agency}
+                    </div>
+                  ))}
               </div>
             </>
           ) : (
@@ -206,10 +199,10 @@ export function useEditor(
             variant="flat"
             color="primary"
             class="primary"
-            disabled={m === "Отметить рассылку" && !a.ids.length}
+            disabled={m === "Рассылка" && !a.ids.length}
           >
-            {m === "Отметить рассылку"
-              ? "Отметить · " + a.ids.length
+            {m === "Рассылка"
+              ? "Записать в журнал · " + a.ids.length
               : m === "Сбросить демо"
                 ? "Сбросить"
                 : "Сохранить"}

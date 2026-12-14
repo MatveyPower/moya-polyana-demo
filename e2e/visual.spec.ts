@@ -31,8 +31,11 @@ test("Партнёры без личного контакта", async ({ app }) 
   await snapshot(app, "partners");
 });
 test("Массовая отметка", async ({ app }) => {
-  await app.getByRole("button", { name: "Отметить рассылку" }).click();
-  await app.getByRole("button", { name: "Выбрать всех" }).click();
+  await nav(app, "Партнёры");
+  await app.getByLabel("Выбрать Анна Белова").check();
+  await app.getByLabel("Выбрать Олег Ветров").check();
+  await snapshot(app, "selection");
+  await app.getByRole("button", { name: "Разослать выбранным · 2" }).click();
   await snapshot(app, "broadcast");
 });
 test("Журнал", async ({ app }) => {
