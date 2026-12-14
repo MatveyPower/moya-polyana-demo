@@ -462,9 +462,7 @@ dialog {
 form label {
   font-weight: 500;
 }
-form select {
-  appearance: auto;
-}
+
 form p {
   font-size: 14px;
 }
@@ -813,5 +811,19 @@ dialog::backdrop {
   }
   .pick + .entry > small {
     font-size: 12px;
+  }
+}
+
+form select {
+  appearance: none;
+  padding-right: 36px;
+  background: white
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%2324663d' stroke-width='1.6'/%3E%3C/svg%3E")
+    right 12px center / 16px no-repeat;
+}
+@media (forced-colors: active) {
+  form select {
+    appearance: auto;
+    background-image: none;
   }
 }
