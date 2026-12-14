@@ -25,11 +25,12 @@ test("Разговор закрывает задачу и создаёт сле�
   ).toContainText("Встреча");
   await nav(app, "Задачи");
   await app.getByRole("tab", { name: /Готово/ }).click();
-  await expect(app.locator(".row")).toHaveCount(1);
-  await expect(app.locator(".row")).toContainText(
-    "Отправить макеты для сторис",
-  );
-  await app.getByRole("button", { name: "Вернуть задачу" }).click();
+  await expect(app.locator(".row")).toHaveCount(6);
+  await app
+    .locator(".row")
+    .filter({ hasText: "Отправить макеты для сторис" })
+    .getByRole("button", { name: "Вернуть задачу" })
+    .click();
   await app.getByRole("tab", { name: /На сегодня/ }).click();
   await expect(app.locator(".row")).toHaveCount(7);
 });

@@ -269,7 +269,11 @@ export function useMetrics() {
           const s = store.metrics[p],
             person = store.db.people[p];
           return (
-            <div key={p} class="week">
+            <div
+              key={p}
+              class="week tierRow"
+              style={{ "--tier": levels[s.level][1] }}
+            >
               <button class="calName" onClick={() => select(p)}>
                 {person.name}
                 {badge(s)}

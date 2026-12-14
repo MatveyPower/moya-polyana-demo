@@ -194,9 +194,15 @@ export default defineComponent(() => {
             "row",
             {
               selected: page.value !== 1 && e.p === id.value,
+              tierRow: page.value === 1,
               picked: page.value === 1 && recipients.value.includes(p.id),
             },
           ]}
+          style={
+            page.value === 1
+              ? { "--tier": levels[store.metrics[p.id].level][1] }
+              : undefined
+          }
         >
           {page.value === 1 && (
             <label class="pick">

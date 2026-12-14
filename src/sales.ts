@@ -37,30 +37,6 @@ export type Sale = ReturnType<typeof sale>;
 export function workspace() {
   return { sales: [] as Sale[] };
 }
-export function examples(day: (offset?: number) => string) {
-  const w = workspace();
-  function add(p: number, kind: Stage, d: number, result = "Думает") {
-    const r = sale(kind, p, day(d));
-    w.sales.push({
-      ...r,
-      state: kind === "Фиксация" ? "Прозвонена" : "Проведено",
-      result,
-    });
-  }
-  add(0, "Фиксация", -21);
-  add(0, "Показ", -18, "Сделка");
-  add(1, "Фиксация", -10);
-  add(2, "Фиксация", -20);
-  add(2, "Показ", -14);
-  add(3, "Презентация", -5);
-  add(5, "Фиксация", -65);
-  for (let i = 0; i < 5; i++) {
-    add(6, "Фиксация", -i - 4);
-  }
-  add(7, "Показ", -5);
-  add(9, "Презентация", -12);
-  return w;
-}
 export function shift(date: string, n: number) {
   return new Date(Date.parse(date) + 86400000 * n).toISOString().slice(0, 10);
 }

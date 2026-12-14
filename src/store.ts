@@ -3,7 +3,10 @@ import { useLocalStorage, useIntervalFn } from "@vueuse/core";
 import { defineStore } from "pinia";
 import { ref, computed } from "vue";
 import { day, seed, type Task, type Database, type ContactType } from "./data";
-const key = "polyana-demo-v1";
+const key =
+  new URLSearchParams(location.search).get("demo") === "team"
+    ? "polyana-team-v1"
+    : "polyana-demo-v1";
 export const usePlanner = defineStore("planner", () => {
   const today = ref(day()),
     warn = ref("");

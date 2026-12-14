@@ -732,9 +732,22 @@ dialog::backdrop {
 .pick + .entry {
   padding-left: 0;
 }
-.picked,
-.picked:hover {
-  background: #d9ead2;
+.tierRow {
+  background-color: color-mix(in srgb, var(--tier) 46%, white);
+  border-color: #fff;
+}
+.row.tierRow:hover {
+  background-color: color-mix(in srgb, var(--tier) 64%, white);
+}
+.row.tierRow.picked {
+  box-shadow: inset 4px 0 var(--accent);
+}
+.week.tierRow .touched {
+  background-color: color-mix(in srgb, var(--tier) 78%, white);
+}
+.week.tierRow button:hover {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  background: transparent;
 }
 .bulk {
   position: sticky;

@@ -66,7 +66,7 @@ test("Недельный календарь записывает касание 
   await expect(app.getByLabel("Вперёд на неделю")).toBeDisabled();
   await app.getByText("К списку").click();
   await app.locator(".entry").first().click();
-  await expect(app.locator('aside [aria-label="Встречи 3"]')).toBeVisible();
+  await expect(app.locator('aside [aria-label="Встречи 5"]')).toBeVisible();
   await expect(app.locator("aside .gap")).toContainText("7 дн.");
 });
 test("Старое хранилище сохраняет записи без вымышленных результатов", async ({
@@ -100,17 +100,21 @@ test("План не меняет статистику до проведения 
     .selectOption("Презентация");
   await form.getByLabel("Статус события").selectOption("Запланировано");
   await form.getByLabel("Дата события").fill("2026-12-15");
+  await form.getByLabel("Комментарий").fill("Тестовая планёрка");
   await save(app);
-  await expect(app.locator('aside [aria-label="Презентации 0"]')).toBeVisible();
+  await expect(app.locator('aside [aria-label="Презентации 1"]')).toBeVisible();
   await app.locator("summary").filter({ hasText: "События" }).click();
-  await app.locator(".resultRow").filter({ hasText: "Презентация" }).click();
+  await app
+    .locator(".resultRow")
+    .filter({ hasText: "Тестовая планёрка" })
+    .click();
   await form.getByLabel("Статус события").selectOption("Проведено");
   await save(app);
   await expect(form).toBeVisible();
   await form.getByLabel("Дата события").fill("2026-12-14");
   await save(app);
-  await expect(app.locator('aside [aria-label="Презентации 1"]')).toBeVisible();
-  await expect(app.locator('aside [aria-label="Встречи 3"]')).toBeVisible();
+  await expect(app.locator('aside [aria-label="Презентации 2"]')).toBeVisible();
+  await expect(app.locator('aside [aria-label="Встречи 5"]')).toBeVisible();
 });
 test("Сброс после результата у нового партнёра не ломает карточки", async ({
   app,
@@ -128,4 +132,47 @@ test("Сброс после результата у нового партнёр�
   await openAnna(app);
   await app.getByText("+ Результат").click();
   await expect(form).toContainText("Анна Белова");
+});
+test("Отдельное демо содержит разные профили и не заменяет старую базу", async ({
+  app,
+}) => {
+  const before = await app.evaluate(() =>
+    localStorage.getItem("polyana-demo-v1"),
+  );
+  await app.goto("/?demo=team");
+  await openAnna(app);
+  await expect(app.locator("aside .promise")).toHaveCount(3);
+  await expect(app.locator('aside [aria-label="Созвоны 5"]')).toBeVisible();
+  await expect(app.locator("aside .rank")).toContainText("Золотой");
+  await nav(app, "Партнёры");
+  await app.locator(".entry").filter({ hasText: "Алиса Полева" }).click();
+  await expect(app.locator("aside .promise")).toHaveCount(4);
+  await expect(app.locator('aside [aria-label="Созвоны 7"]')).toBeVisible();
+  await expect(app.locator("aside .rank")).toContainText("Платиновый");
+  await app.getByText("+ Результат").click();
+  await save(app);
+  await app.reload();
+  await expect(app.locator(".row")).toHaveCount(7);
+  expect(
+    await app.evaluate(() => localStorage.getItem("polyana-demo-v1")),
+  ).toEqual(before);
+});
+test("Восемь цветов строк сохраняются при выборе для рассылки и в календаре", async ({
+  app,
+}) => {
+  await nav(app, "Партнёры");
+  const colors = () =>
+    app
+      .locator(".tierRow")
+      .evaluateAll((rows) =>
+        rows.map((r) => getComputedStyle(r).backgroundColor),
+      );
+  const before = await colors();
+  expect(new Set(before).size).toBe(8);
+  expect(before).not.toContain("rgba(0, 0, 0, 0)");
+  await app.getByLabel("Выбрать Анна Белова").check();
+  await app.mouse.move(1, 1);
+  expect(await colors()).toEqual(before);
+  await app.getByText("Календарь", { exact: true }).click();
+  expect(await colors()).toEqual(before);
 });
