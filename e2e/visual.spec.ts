@@ -1,0 +1,39 @@
+import { test, expect, nav, openAnna, contact } from "./fixture";
+import type { Page } from "@playwright/test";
+async function snapshot(page: Page, name: string) {
+  await page.mouse.move(1, 1);
+  await page.evaluate(() => document.fonts.ready);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await expect(page).toHaveScreenshot(name + ".png");
+}
+test("План и выбранный партнёр", async ({ app }, info) => {
+  await snapshot(app, "today");
+  if (info.project.name === "mobile") {
+    await openAnna(app);
+    await snapshot(app, "partner");
+  }
+});
+test("Форма контакта", async ({ app }) => {
+  await openAnna(app);
+  await contact(app);
+  await snapshot(app, "contact");
+});
+test("Партнёры без личного контакта", async ({ app }) => {
+  await nav(app, "Партнёры");
+  await app.locator(".stale input").check();
+  await expect(app.locator(".row")).toHaveCount(3);
+  await snapshot(app, "partners");
+});
+test("Массовая отметка", async ({ app }) => {
+  await app.getByRole("button", { name: "Отметить рассылку" }).click();
+  await app.getByRole("button", { name: "Выбрать всех" }).click();
+  await snapshot(app, "broadcast");
+});
+test("Журнал", async ({ app }) => {
+  await nav(app, "Журнал");
+  await snapshot(app, "history");
+});

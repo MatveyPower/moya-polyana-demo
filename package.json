@@ -6,7 +6,9 @@
     "dev": "vite",
     "build": "npm run typecheck && vite build",
     "pages": "npm run build -- --outDir docs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "e2e": "playwright test",
+    "visual": "playwright test e2e/visual.spec.ts"
   },
   "keywords": [],
   "author": "",
@@ -21,6 +23,7 @@
     "vuetify": "^3.13.8"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "@vitejs/plugin-vue-jsx": "^5.1.7",
     "prettier": "^3.10.3",
     "typescript": "^7.0.2",

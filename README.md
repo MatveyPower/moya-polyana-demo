@@ -22,3 +22,22 @@ npm run build
 ```
 
 GitHub Pages публикует каталог docs из main. Для обновления выполните npm run pages и включите docs в коммит.
+
+## Проверки
+
+Эталоны сняты на macOS 26 arm64 в Chromium из lock-файла. Для других систем скриншоты могут отличаться. Рабочий порт 4189 должен быть свободен.
+
+```sh
+npm ci
+npx playwright install chromium --only-shell
+npm run e2e
+```
+
+Playwright собирает приложение с проверкой типов и запускает локальный preview. Каждый сценарий получает отдельный профиль браузера и фиксированное время 14 декабря 2026 года в Екатеринбурге. Запускаются проекты desktop 1366×900 и mobile 390×844. Мобильный проект эмулирует сенсорный экран в Chromium.
+
+- Для проверки только скриншотов используй `npm run visual`.
+- Для просмотра отчёта выполни `npx playwright show-report`.
+- После намеренного изменения дизайна сначала просмотри diff, затем обнови только затронутые эталоны, например `npm run visual -- --update-snapshots --grep "Форма контакта"`. Проверь PNG в e2e/visual.spec.ts-snapshots и повтори полный прогон без обновления.
+- [GitHub Actions](https://github.com/MatveyPower/moya-polyana-demo/actions/workflows/e2e.yml) запускает проверки при push, pull request и вручную на стандартном macos-26. При ошибке ищи HTML-отчёт playwright-report в артефактах запуска. Распакуй его и открой через `npx playwright show-report путь-к-папке`.
+
+Правила независимого ревью и требования к каждой фиче находятся в [AGENTS.md](AGENTS.md).

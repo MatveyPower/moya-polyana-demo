@@ -295,7 +295,7 @@ export default defineComponent(() => {
               height="34"
               viewBox="0 0 42 36"
               fill="none"
-              stroke="#185abc"
+              stroke="#24663d"
               stroke-width="3"
               stroke-linecap="round"
             >

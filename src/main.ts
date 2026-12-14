@@ -8,7 +8,7 @@ import App from "./App";
 import "./style.css";
 const ui = createVuetify({
   locale: { locale: "ru", messages: { ru } },
-  theme: { themes: { light: { colors: { primary: "#185abc" } } } },
+  theme: { themes: { light: { colors: { primary: "#24663d" } } } },
   defaults: {
     VBtn: { variant: "text", elevation: 0 },
     VTextField: { variant: "outlined", density: "compact", hideDetails: true },
