@@ -68,6 +68,8 @@ export function useMetrics() {
   }
   function renderDialog() {
     const a = draft.value;
+    const partner = store.db.people[a.p];
+    if (!partner) return null;
     return (
       <dialog ref={edit}>
         <form onSubmit={save}>
@@ -84,7 +86,7 @@ export function useMetrics() {
             </button>
           </div>
           <p>
-            {store.db.people[a.p].name} · {store.db.people[a.p].agency}
+            {partner.name} · {partner.agency}
           </p>
           <label>
             Событие

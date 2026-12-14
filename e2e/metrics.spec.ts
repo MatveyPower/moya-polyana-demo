@@ -112,3 +112,20 @@ test("План не меняет статистику до проведения 
   await expect(app.locator('aside [aria-label="Презентации 1"]')).toBeVisible();
   await expect(app.locator('aside [aria-label="Встречи 3"]')).toBeVisible();
 });
+test("Сброс после результата у нового партнёра не ломает карточки", async ({
+  app,
+}) => {
+  await nav(app, "Партнёры");
+  await app.locator(".heading .primary").click();
+  const form = app.getByRole("dialog");
+  await form.getByLabel("Имя и фамилия").fill("Новый брокер");
+  await save(app);
+  await app.getByText("+ Результат").click();
+  await save(app);
+  await expect(app.locator("aside .rank")).toContainText("Бронзовый");
+  await app.locator(".reset").click();
+  await form.getByRole("button", { name: "Сбросить" }).click();
+  await openAnna(app);
+  await app.getByText("+ Результат").click();
+  await expect(form).toContainText("Анна Белова");
+});
