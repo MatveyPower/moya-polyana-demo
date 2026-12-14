@@ -1032,3 +1032,14 @@ form select,
 .modeLine {
   flex-wrap: wrap;
 }
+dialog form {
+  line-height: 20px;
+}
+dialog form p {
+  line-height: 20px;
+}
+dialog form input:not([type="checkbox"]),
+dialog form select {
+  height: 44px;
+  line-height: 20px;
+}

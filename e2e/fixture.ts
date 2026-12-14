@@ -7,6 +7,9 @@ export const test = base.extend<{ app: Page }>({
     await page.clock.setFixedTime(new Date("2026-12-14T05:00:00Z"));
     await page.goto("/");
     await expect(page.locator(".row")).toHaveCount(7);
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
     await use(page);
     expect(errors).toEqual([]);
   },
