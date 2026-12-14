@@ -170,6 +170,9 @@ test("Восемь цветов строк сохраняются при выб�
   const before = await colors();
   expect(new Set(before).size).toBe(8);
   expect(before).not.toContain("rgba(0, 0, 0, 0)");
+  await app.locator(".stale input").check();
+  expect(await colors()).toEqual([before[0], before[4], before[8]]);
+  await app.locator(".stale input").uncheck();
   await app.getByLabel("Выбрать Анна Белова").check();
   await app.mouse.move(1, 1);
   expect(await colors()).toEqual(before);
